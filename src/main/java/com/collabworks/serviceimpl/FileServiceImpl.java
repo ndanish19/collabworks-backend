@@ -1,0 +1,101 @@
+package com.collabworks.serviceimpl;
+
+import com.collabworks.entity.File;
+import com.collabworks.entity.Project;
+import com.collabworks.entity.User;
+import com.collabworks.exception.ResourceNotFoundException;
+import com.collabworks.repository.FileRepository;
+import com.collabworks.repository.ProjectRepository;
+import com.collabworks.repository.UserRepository;
+import com.collabworks.service.FileService;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class FileServiceImpl implements FileService {
+
+    private final FileRepository fileRepository;
+    private final ProjectRepository projectRepository;
+    private final UserRepository userRepository;
+
+    public FileServiceImpl(FileRepository fileRepository,
+                           ProjectRepository projectRepository,
+                           UserRepository userRepository) {
+
+        this.fileRepository = fileRepository;
+        this.projectRepository = projectRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    public File createFile(File file) {
+
+        file.setUploadedAt(LocalDateTime.now());
+
+        Project project = projectRepository.findById(
+                file.getProject().getId()
+        ).orElseThrow(() ->
+                new ResourceNotFoundException("Project not found"));
+
+        User uploadedBy = userRepository.findById(
+                file.getUploadedBy().getId()
+        ).orElseThrow(() ->
+                new ResourceNotFoundException("User not found"));
+
+        file.setProject(project);
+        file.setUploadedBy(uploadedBy);
+
+        return fileRepository.save(file);
+    }
+
+    @Override
+    public List<File> getAllFiles() {
+        return fileRepository.findAll();
+    }
+
+    @Override
+    public Optional<File> getFileById(Long id) {
+        return fileRepository.findById(id);
+    }
+
+    @Override
+    public File updateFile(File file) {
+
+        File existingFile = fileRepository.findById(file.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("File not found"));
+
+        existingFile.setFileName(file.getFileName());
+        existingFile.setFilePath(file.getFilePath());
+        existingFile.setFileType(file.getFileType());
+        existingFile.setFileSize(file.getFileSize());
+
+        Project project = projectRepository.findById(
+                file.getProject().getId()
+        ).orElseThrow(() ->
+                new ResourceNotFoundException("Project not found"));
+
+        User uploadedBy = userRepository.findById(
+                file.getUploadedBy().getId()
+        ).orElseThrow(() ->
+                new ResourceNotFoundException("User not found"));
+
+        existingFile.setProject(project);
+        existingFile.setUploadedBy(uploadedBy);
+
+        return fileRepository.save(existingFile);
+    }
+
+    @Override
+    public void deleteFile(Long id) {
+
+        fileRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("File not found"));
+
+        fileRepository.deleteById(id);
+    }
+}
