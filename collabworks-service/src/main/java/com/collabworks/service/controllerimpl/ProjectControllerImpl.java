@@ -1,0 +1,54 @@
+package com.collabworks.service.controllerimpl;
+
+import com.collabworks.api.controller.ProjectController;
+import com.collabworks.api.entity.Project;
+import com.collabworks.service.service.impl.ProjectServiceImpl;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/projects")
+public class ProjectControllerImpl implements ProjectController {
+
+    private final ProjectServiceImpl projectService;
+
+    public ProjectControllerImpl(ProjectServiceImpl projectService) {
+        this.projectService = projectService;
+    }
+
+    @Override
+    @PostMapping
+    public Project createProject(@RequestBody Project project) {
+        return projectService.createProject(project);
+    }
+
+    @Override
+    @GetMapping
+    public List<Project> getAllProjects() {
+        return projectService.getAllProjects();
+    }
+
+    @Override
+    @GetMapping("/{id}")
+    public Project getProjectById(@PathVariable("id") Long id) {
+        System.out.println("inside project controller");
+        return projectService.getProjectById(id);
+    }
+
+    @Override
+    @PutMapping("/{id}")
+    public Project updateProject(@PathVariable("id") Long id, @RequestBody Project project) {
+
+        project.setId(id);
+        return projectService.updateProject(project);
+    }
+
+    @Override
+    @DeleteMapping("/{id}")
+    public void deleteProject(@PathVariable("id") Long id) {
+        projectService.deleteProject(id);
+
+    }
+}

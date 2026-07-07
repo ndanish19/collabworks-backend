@@ -1,0 +1,25 @@
+package com.collabworks.api.controller;
+
+import com.collabworks.api.entity.Project;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ProjectController {
+
+    Project createProject(@RequestBody Project project);
+
+    List<Project> getAllProjects();
+
+    Project getProjectById(@PathVariable("id") Long id);
+
+    Project updateProject(
+            @PathVariable("id") Long id,
+            @RequestBody Project project
+    );
+
+    void deleteProject(@PathVariable("id") Long id);
+
+}
