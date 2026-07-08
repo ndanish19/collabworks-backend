@@ -1,6 +1,7 @@
 package com.collabworks.api.controller;
 
-import com.collabworks.api.entity.Message;
+import com.collabworks.api.dto.message.MessageRequestDTO;
+import com.collabworks.api.dto.message.MessageResponseDTO;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -8,19 +9,16 @@ import java.util.List;
 
 public interface MessageController {
 
-    // Private Chat
-    Message sendPrivateMessage(@RequestBody Message message);
+    MessageResponseDTO sendPrivateMessage(@RequestBody MessageRequestDTO request);
 
-    List<Message> getPrivateConversation(
+    List<MessageResponseDTO> getPrivateConversation(
             @PathVariable("senderId") Long senderId,
             @PathVariable("receiverId") Long receiverId
     );
 
-    // Project Chat
-    Message sendProjectMessage(@RequestBody Message message);
+    MessageResponseDTO sendProjectMessage(@RequestBody MessageRequestDTO request);
 
-    List<Message> getProjectMessages(
+    List<MessageResponseDTO> getProjectMessages(
             @PathVariable("projectId") Long projectId
     );
-
 }

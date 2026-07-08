@@ -1,5 +1,7 @@
 package com.collabworks.service.service.impl;
 
+import com.collabworks.api.dto.message.MessageRequestDTO;
+import com.collabworks.api.dto.message.MessageResponseDTO;
 import com.collabworks.api.entity.Message;
 import com.collabworks.api.entity.Project;
 import com.collabworks.api.entity.User;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class MessageServiceImpl implements MessageService {
@@ -24,81 +27,104 @@ public class MessageServiceImpl implements MessageService {
     public MessageServiceImpl(MessageRepository messageRepository,
                               UserRepository userRepository,
                               ProjectRepository projectRepository) {
-
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
         this.projectRepository = projectRepository;
     }
 
     @Override
-    public Message sendPrivateMessage(Message message) {
+    public MessageResponseDTO sendPrivateMessage(MessageRequestDTO request) {
 
-        User sender = userRepository.findById(message.getSender().getId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Sender not found"));
+        User sender = userRepository.findById(request.getSenderId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
 
-        User receiver = userRepository.findById(message.getReceiver().getId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Receiver not found"));
+        User receiver = userRepository.findById(request.getReceiverId())
+                .orElseThrow(() -> new ResourceNotFoundException("Receiver not found"));
 
+        Message message = new Message();
+        message.setContent(request.getContent());
         message.setSender(sender);
         message.setReceiver(receiver);
         message.setProject(null);
-
         message.setMessageType(MessageType.PRIVATE);
         message.setSentAt(LocalDateTime.now());
 
-        return messageRepository.save(message);
+        Message saved = messageRepository.save(message);
+        return toResponseDTO(saved);
     }
 
     @Override
-    public Message sendProjectMessage(Message message) {
+    public MessageResponseDTO sendProjectMessage(MessageRequestDTO request) {
 
-        User sender = userRepository.findById(message.getSender().getId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Sender not found"));
+        User sender = userRepository.findById(request.getSenderId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
 
-        Project project = projectRepository.findById(message.getProject().getId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Project not found"));
+        Project project = projectRepository.findById(request.getProjectId())
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
 
+        Message message = new Message();
+        message.setContent(request.getContent());
         message.setSender(sender);
-        message.setProject(project);
         message.setReceiver(null);
-
+        message.setProject(project);
         message.setMessageType(MessageType.PROJECT);
         message.setSentAt(LocalDateTime.now());
 
-        return messageRepository.save(message);
+        Message saved = messageRepository.save(message);
+        return toResponseDTO(saved);
     }
 
     @Override
-    public List<Message> getPrivateConversation(Long senderId, Long receiverId) {
+    public List<MessageResponseDTO> getPrivateConversation(Long senderId, Long receiverId) {
 
         User sender = userRepository.findById(senderId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Sender not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
 
         User receiver = userRepository.findById(receiverId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Receiver not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Receiver not found"));
 
         return messageRepository
                 .findBySenderAndReceiverOrSenderAndReceiverOrderBySentAtAsc(
-                        sender,
-                        receiver,
-                        receiver,
-                        sender
-                );
+                        sender, receiver, receiver, sender)
+                .stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<Message> getProjectMessages(Long projectId) {
+    public List<MessageResponseDTO> getProjectMessages(Long projectId) {
 
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Project not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
 
-        return messageRepository.findByProjectOrderBySentAtAsc(project);
+        return messageRepository.findByProjectOrderBySentAtAsc(project)
+                .stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    // ================= MAPPER =================
+
+    private MessageResponseDTO toResponseDTO(Message message) {
+        MessageResponseDTO dto = new MessageResponseDTO();
+        dto.setId(message.getId());
+        dto.setContent(message.getContent());
+        dto.setSentAt(message.getSentAt());
+        dto.setMessageType(message.getMessageType());
+
+        dto.setSenderId(message.getSender().getId());
+        dto.setSenderName(message.getSender().getName()); // adjust if getter differs
+
+        if (message.getReceiver() != null) {
+            dto.setReceiverId(message.getReceiver().getId());
+            dto.setReceiverName(message.getReceiver().getName());
+        }
+
+        if (message.getProject() != null) {
+            dto.setProjectId(message.getProject().getId());
+            dto.setProjectName(message.getProject().getProjectName());
+        }
+
+        return dto;
     }
 }

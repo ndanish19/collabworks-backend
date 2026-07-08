@@ -1,21 +1,22 @@
 package com.collabworks.service.service;
 
-import com.collabworks.api.entity.Message;
+import com.collabworks.api.dto.message.MessageRequestDTO;
+import com.collabworks.api.dto.message.MessageResponseDTO;
 
 import java.util.List;
 
 public interface MessageService {
 
     // Send a private message
-    Message sendPrivateMessage(Message message);
+    MessageResponseDTO sendPrivateMessage(MessageRequestDTO request);
 
     // Send a project message
-    Message sendProjectMessage(Message message);
+    MessageResponseDTO sendProjectMessage(MessageRequestDTO request);
 
     // Get conversation between two users
-    List<Message> getPrivateConversation(Long senderId, Long receiverId);
+    List<MessageResponseDTO> getPrivateConversation(Long senderId, Long receiverId);
 
     // Get all messages of a project
-    List<Message> getProjectMessages(Long projectId);
+    List<MessageResponseDTO> getProjectMessages(Long projectId);
 
 }
