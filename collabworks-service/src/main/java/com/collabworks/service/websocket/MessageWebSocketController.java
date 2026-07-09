@@ -62,9 +62,44 @@ public class MessageWebSocketController {
     @MessageMapping("/private-message")
     public void handlePrivateMessage(
             @Payload MessageRequestDTO request,
-            SimpMessageHeaderAccessor accessor) {
+            Principal principal) {
 
-        System.out.println("User = " + accessor.getUser());
+        System.out.println("STEP 1");
+
+        User authenticatedUser =
+                resolveAndVerifySender(principal, request.getSenderId());
+
+        System.out.println("STEP 2");
+
+        System.out.println("Calling sendPrivateMessage()");
+
+        MessageResponseDTO saved =
+                messageService.sendPrivateMessage(request);
+
+        System.out.println("Returned from sendPrivateMessage()");
+        System.out.println("STEP 3");
+
+        User receiver =
+                userRepository.findById(saved.getReceiverId())
+                        .orElseThrow();
+
+        System.out.println("STEP 4");
+
+        messagingTemplate.convertAndSendToUser(
+                receiver.getEmail(),
+                "/queue/messages",
+                saved
+        );
+
+        System.out.println("STEP 5");
+
+        messagingTemplate.convertAndSendToUser(
+                authenticatedUser.getEmail(),
+                "/queue/messages",
+                saved
+        );
+
+        System.out.println("STEP 6");
     }
 
     // Client sends to: /app/project-message

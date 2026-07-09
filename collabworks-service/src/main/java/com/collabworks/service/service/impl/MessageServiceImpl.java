@@ -11,6 +11,7 @@ import com.collabworks.service.repository.MessageRepository;
 import com.collabworks.service.repository.ProjectRepository;
 import com.collabworks.service.repository.UserRepository;
 import com.collabworks.service.service.MessageService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -32,16 +33,49 @@ public class MessageServiceImpl implements MessageService {
         this.projectRepository = projectRepository;
     }
 
+//    @Override
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
+//    public MessageResponseDTO sendPrivateMessage(MessageRequestDTO request) {
+//
+//        User sender = userRepository.findById(request.getSenderId())
+//                .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
+//
+//        User receiver = userRepository.findById(request.getReceiverId())
+//                .orElseThrow(() -> new ResourceNotFoundException("Receiver not found"));
+//
+//        Message message = new Message();
+//        message.setContent(request.getContent());
+//        message.setSender(sender);
+//        message.setReceiver(receiver);
+//        message.setProject(null);
+//        message.setMessageType(MessageType.PRIVATE);
+//        message.setSentAt(LocalDateTime.now());
+//
+//        Message saved = messageRepository.save(message);
+//        return toResponseDTO(saved);
+//    }
+
     @Override
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public MessageResponseDTO sendPrivateMessage(MessageRequestDTO request) {
+
+        System.out.println("===== MESSAGE SERVICE =====");
+
+        System.out.println("A. Request received");
+        System.out.println(request);
 
         User sender = userRepository.findById(request.getSenderId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sender not found"));
 
+        System.out.println("B. Sender found -> " + sender.getId() + " : " + sender.getEmail());
+
         User receiver = userRepository.findById(request.getReceiverId())
                 .orElseThrow(() -> new ResourceNotFoundException("Receiver not found"));
 
+        System.out.println("C. Receiver found -> " + receiver.getId() + " : " + receiver.getEmail());
+
         Message message = new Message();
+
         message.setContent(request.getContent());
         message.setSender(sender);
         message.setReceiver(receiver);
@@ -49,11 +83,22 @@ public class MessageServiceImpl implements MessageService {
         message.setMessageType(MessageType.PRIVATE);
         message.setSentAt(LocalDateTime.now());
 
+        System.out.println("D. Message object created");
+
         Message saved = messageRepository.save(message);
-        return toResponseDTO(saved);
+
+        System.out.println("E. Message saved with id = " + saved.getId());
+
+        MessageResponseDTO dto = toResponseDTO(saved);
+
+        System.out.println("F. DTO created");
+        System.out.println("===== END MESSAGE SERVICE =====");
+
+        return dto;
     }
 
     @Override
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public MessageResponseDTO sendProjectMessage(MessageRequestDTO request) {
 
         User sender = userRepository.findById(request.getSenderId())
@@ -74,7 +119,9 @@ public class MessageServiceImpl implements MessageService {
         return toResponseDTO(saved);
     }
 
+
     @Override
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public List<MessageResponseDTO> getPrivateConversation(Long senderId, Long receiverId) {
 
         User sender = userRepository.findById(senderId)
@@ -92,6 +139,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public List<MessageResponseDTO> getProjectMessages(Long projectId) {
 
         Project project = projectRepository.findById(projectId)

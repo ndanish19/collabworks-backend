@@ -4,6 +4,7 @@ import com.collabworks.api.entity.Task;
 import com.collabworks.service.exception.ResourceNotFoundException;
 import com.collabworks.service.repository.TaskRepository;
 import com.collabworks.service.service.TaskService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD')")
     public Task createTask(Task task) {
 
         task.setCreatedAt(LocalDateTime.now());
@@ -28,16 +30,19 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public List<Task> getAllTasks() {
         return taskRepository.findAll();
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public Optional<Task> getTaskById(Long id) {
         return taskRepository.findById(id);
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD','EMPLOYEE')")
     public Task updateTask(Task task) {
 
         Task existingTask = taskRepository.findById(task.getId())
@@ -57,7 +62,13 @@ public class TaskServiceImpl implements TaskService {
 
 
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD')")
     public void deleteTask(Long id) {
-        taskRepository.deleteById(id);
+
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Task not found"));
+
+        taskRepository.delete(task);
     }
 }

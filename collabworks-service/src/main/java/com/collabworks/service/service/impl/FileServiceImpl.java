@@ -10,6 +10,7 @@ import com.collabworks.service.repository.ProjectRepository;
 import com.collabworks.service.repository.UserRepository;
 import com.collabworks.service.service.FileService;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -33,6 +34,7 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD','EMPLOYEE')")
     public File createFile(File file) {
 
         file.setUploadedAt(LocalDateTime.now());
@@ -54,16 +56,19 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public List<File> getAllFiles() {
         return fileRepository.findAll();
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public Optional<File> getFileById(Long id) {
         return fileRepository.findById(id);
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD','EMPLOYEE')")
     public File updateFile(File file) {
 
         File existingFile = fileRepository.findById(file.getId())
@@ -92,12 +97,13 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD')")
     public void deleteFile(Long id) {
 
-        fileRepository.findById(id)
+        File file = fileRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("File not found"));
 
-        fileRepository.deleteById(id);
+        fileRepository.delete(file);
     }
 }

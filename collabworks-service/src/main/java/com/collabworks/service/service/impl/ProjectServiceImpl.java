@@ -4,10 +4,10 @@ import com.collabworks.api.entity.Project;
 import com.collabworks.service.exception.ResourceNotFoundException;
 import com.collabworks.service.repository.ProjectRepository;
 import com.collabworks.service.service.ProjectService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
@@ -19,23 +19,26 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    @PreAuthorize("hasRole('MANAGER')")
     public Project createProject(Project project) {
         return projectRepository.save(project);
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public List<Project> getAllProjects() {
-        System.out.println("get all project called ");
         return projectRepository.findAll();
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TEAM_LEAD','EMPLOYEE','CLIENT')")
     public Project getProjectById(Long id) {
-        System.out.println(("inside project service"));
-        return projectRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("project not found with id "+ id));
+        return projectRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("project not found with id " + id));
     }
 
     @Override
+    @PreAuthorize("hasRole('MANAGER')")
     public Project updateProject(Project project) {
 
         Project existingProject = projectRepository.findById(project.getId())
@@ -52,7 +55,13 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    @PreAuthorize("hasRole('MANAGER')")
     public void deleteProject(Long id) {
-        projectRepository.deleteById(id);
+
+        Project project = projectRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Project not found"));
+
+        projectRepository.delete(project);
     }
 }

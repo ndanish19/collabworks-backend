@@ -6,6 +6,7 @@ import com.collabworks.service.exception.ResourceNotFoundException;
 import com.collabworks.service.repository.RoleRepository;
 import com.collabworks.service.repository.UserRepository;
 import com.collabworks.service.service.UserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -30,15 +31,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public User createUser(User user) {
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-
         user.setCreatedAt(LocalDateTime.now());
 
-        Role role = roleRepository.findById(
-                user.getRole().getId()
-        ).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Role role = roleRepository.findById(user.getRole().getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Role not found"));
 
         user.setRole(role);
 
@@ -46,36 +47,49 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public Optional<User> getUserById(Long id) {
         return userRepository.findById(id);
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public User updateUser(User user) {
 
         User existingUser = userRepository.findById(user.getId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
         existingUser.setName(user.getName());
         existingUser.setEmail(user.getEmail());
 
-        // Encrypt password before saving
         existingUser.setPassword(
                 passwordEncoder.encode(user.getPassword())
         );
 
-        existingUser.setRole(user.getRole());
+        Role role = roleRepository.findById(user.getRole().getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Role not found"));
+
+        existingUser.setRole(role);
 
         return userRepository.save(existingUser);
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        userRepository.delete(user);
     }
 }

@@ -95,6 +95,7 @@
     }
 
     function sendPrivateMessage() {
+        console.log("Button clicked");
         if (!stompClient || !stompClient.connected) {
             log('Not connected!', true);
             return;
@@ -104,6 +105,7 @@
             receiverId: parseInt(document.getElementById('receiverId').value),
             content: document.getElementById('content').value
         };
+        console.log("Sending...");
         stompClient.send('/app/private-message', {}, JSON.stringify(payload));
         log('Sent: ' + JSON.stringify(payload));
     }
