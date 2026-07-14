@@ -1,5 +1,6 @@
 package com.collabworks.service.service.impl;
 
+import com.collabworks.api.dto.CurrentUserDTO;
 import com.collabworks.api.entity.Role;
 import com.collabworks.api.entity.User;
 import com.collabworks.service.exception.ResourceNotFoundException;
@@ -7,6 +8,7 @@ import com.collabworks.service.repository.RoleRepository;
 import com.collabworks.service.repository.UserRepository;
 import com.collabworks.service.service.UserService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -69,9 +71,11 @@ public class UserServiceImpl implements UserService {
         existingUser.setName(user.getName());
         existingUser.setEmail(user.getEmail());
 
-        existingUser.setPassword(
-                passwordEncoder.encode(user.getPassword())
-        );
+        if (user.getPassword() != null && !user.getPassword().isBlank()) {
+            existingUser.setPassword(
+                    passwordEncoder.encode(user.getPassword())
+            );
+        }
 
         Role role = roleRepository.findById(user.getRole().getId())
                 .orElseThrow(() ->
@@ -91,5 +95,36 @@ public class UserServiceImpl implements UserService {
                         new ResourceNotFoundException("User not found"));
 
         userRepository.delete(user);
+    }
+
+    @Override
+    public CurrentUserDTO getCurrentUser(Authentication authentication) {
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        return new CurrentUserDTO(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole().getRoleName()
+        );
+    }
+    @Override
+    @PreAuthorize("hasAnyRole('MANAGER','TEAM_LEAD')")
+    public List<User> getEmployees() {
+
+        return userRepository.findByRole_RoleName("EMPLOYEE");
+
+    }
+    @Override
+    @PreAuthorize("hasRole('MANAGER')")
+    public List<User> getUsersByRole(String role) {
+
+        return userRepository.findByRole_RoleName(role);
+
     }
 }

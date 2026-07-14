@@ -23,6 +23,10 @@ public class Project {
 
     private LocalDate deadline;
 
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
+
     @ManyToMany
     @JoinTable(
             name = "project_users",
@@ -90,5 +94,12 @@ public class Project {
 
     public void setUsers(Set<User> users) {
         this.users = users;
+    }
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
     }
 }

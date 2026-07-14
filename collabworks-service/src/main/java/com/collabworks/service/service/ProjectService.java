@@ -1,15 +1,16 @@
 package com.collabworks.service.service;
 
 import com.collabworks.api.entity.Project;
+import com.collabworks.api.entity.User;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ProjectService {
 
-    Project createProject(Project project);
+    Project createProject(Project project, Authentication authentication);
 
-    List<Project> getAllProjects();
+
 
     Project getProjectById(Long id);
 
@@ -17,4 +18,10 @@ public interface ProjectService {
 
     void deleteProject(Long id);
 
+    List<Project> getMyProjects(Authentication authentication);
+
+    List<User> getProjectMembers(Long projectId);
+
+    List<User> getProjectEmployees(Long projectId);
+    List<Project> getAllProjects(Authentication authentication);
 }

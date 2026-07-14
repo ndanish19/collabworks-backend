@@ -4,7 +4,7 @@ import com.collabworks.api.controller.ProjectController;
 import com.collabworks.api.entity.Project;
 import com.collabworks.service.service.impl.ProjectServiceImpl;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.security.core.Authentication;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,14 +20,14 @@ public class ProjectControllerImpl implements ProjectController {
 
     @Override
     @PostMapping
-    public Project createProject(@RequestBody Project project) {
-        return projectService.createProject(project);
+    public Project createProject(@RequestBody Project project, Authentication authentication) {
+        return projectService.createProject(project, authentication);
     }
 
     @Override
     @GetMapping
-    public List<Project> getAllProjects() {
-        return projectService.getAllProjects();
+    public List<Project> getAllProjects(Authentication authentication) {
+        return projectService.getAllProjects(authentication);
     }
 
     @Override

@@ -3,15 +3,15 @@ package com.collabworks.api.controller;
 import com.collabworks.api.entity.Project;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-
+import org.springframework.security.core.Authentication;
 import java.util.List;
 import java.util.Optional;
 
 public interface ProjectController {
 
-    Project createProject(@RequestBody Project project);
 
-    List<Project> getAllProjects();
+
+
 
     Project getProjectById(@PathVariable("id") Long id);
 
@@ -21,5 +21,8 @@ public interface ProjectController {
     );
 
     void deleteProject(@PathVariable("id") Long id);
+    Project createProject(@RequestBody Project project, Authentication authentication);
+
+    List<Project> getAllProjects(Authentication authentication);
 
 }

@@ -1,8 +1,12 @@
 package com.collabworks.service.controllerimpl;
 
 import com.collabworks.api.controller.UserController;
+import com.collabworks.api.dto.CurrentUserDTO;
 import com.collabworks.api.entity.User;
+import com.collabworks.api.wrapper.ApiResponse;
 import com.collabworks.service.service.impl.UserServiceImpl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -51,6 +55,31 @@ public class UserControllerImpl implements UserController {
     public void deleteUser(@PathVariable("id") Long id) {
 
         userService.deleteUser(id);
+
+    }
+
+    @Override
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<CurrentUserDTO>> getCurrentUser(Authentication authentication) {
+
+        CurrentUserDTO currentUser = userService.getCurrentUser(authentication);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Current user fetched successfully", currentUser)
+        );
+    }
+    @Override
+    @GetMapping("/employees")
+    public List<User> getEmployees() {
+
+        return userService.getEmployees();
+
+    }
+    @Override
+    @GetMapping("/role/{role}")
+    public List<User> getUsersByRole(@PathVariable("role") String role) {
+
+        return userService.getUsersByRole(role);
 
     }
 }

@@ -1,6 +1,8 @@
 package com.collabworks.service.service;
 
+import com.collabworks.api.dto.CurrentUserDTO;
 import com.collabworks.api.entity.User;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,4 +19,7 @@ public interface UserService {
 
     void deleteUser(Long id);
 
+    CurrentUserDTO getCurrentUser(Authentication authentication);
+    List<User> getEmployees();
+    List<User> getUsersByRole(String role);
 }
