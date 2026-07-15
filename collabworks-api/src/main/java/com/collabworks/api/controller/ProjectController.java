@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.core.Authentication;
 import java.util.List;
 import java.util.Optional;
+import com.collabworks.api.entity.User;
 
 public interface ProjectController {
 
@@ -25,4 +26,9 @@ public interface ProjectController {
 
     List<Project> getAllProjects(Authentication authentication);
 
+    List<Project> getMyProjects(Authentication authentication);
+
+    List<User> getProjectMembers(@PathVariable("id") Long id);
+
+    List<User> getProjectEmployees(@PathVariable("id") Long id);
 }

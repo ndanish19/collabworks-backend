@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import java.util.List;
 import java.util.Optional;
+import com.collabworks.api.entity.User;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -50,5 +51,22 @@ public class ProjectControllerImpl implements ProjectController {
     public void deleteProject(@PathVariable("id") Long id) {
         projectService.deleteProject(id);
 
+    }
+    @Override
+    @GetMapping("/my-projects")
+    public List<Project> getMyProjects(Authentication authentication) {
+        return projectService.getMyProjects(authentication);
+    }
+
+    @Override
+    @GetMapping("/{id}/members")
+    public List<User> getProjectMembers(@PathVariable("id") Long id) {
+        return projectService.getProjectMembers(id);
+    }
+
+    @Override
+    @GetMapping("/{id}/employees")
+    public List<User> getProjectEmployees(@PathVariable("id") Long id) {
+        return projectService.getProjectEmployees(id);
     }
 }
