@@ -1,5 +1,6 @@
 package com.collabworks.service.service.impl;
 
+import com.collabworks.api.dto.message.ConversationUserDTO;
 import com.collabworks.api.dto.message.MessageRequestDTO;
 import com.collabworks.api.dto.message.MessageResponseDTO;
 import com.collabworks.api.entity.Message;
@@ -174,5 +175,26 @@ public class MessageServiceImpl implements MessageService {
         }
 
         return dto;
+    }
+    @Override
+    public List<ConversationUserDTO> getPrivateConversations(String authenticatedEmail) {
+
+        User currentUser = userRepository.findByEmail(authenticatedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found"));
+
+        List<User> asSender = messageRepository.findReceiversByCurrentUserAsSender(currentUser);
+        List<User> asReceiver = messageRepository.findSendersByCurrentUserAsReceiver(currentUser);
+
+        java.util.Map<Long, User> merged = new java.util.LinkedHashMap<>();
+        for (User u : asSender) merged.put(u.getId(), u);
+        for (User u : asReceiver) merged.put(u.getId(), u);
+
+        return merged.values().stream()
+                .map(u -> new ConversationUserDTO(
+                        u.getId(),
+                        u.getName(),
+                        u.getRole() != null ? u.getRole().getRoleName() : null
+                ))
+                .collect(Collectors.toList());
     }
 }

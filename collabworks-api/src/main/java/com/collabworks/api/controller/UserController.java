@@ -1,6 +1,7 @@
 package com.collabworks.api.controller;
 
 import com.collabworks.api.dto.CurrentUserDTO;
+import com.collabworks.api.dto.UserSummaryDTO;
 import com.collabworks.api.entity.User;
 import com.collabworks.api.wrapper.ApiResponse;
 import org.springframework.http.ResponseEntity;
@@ -30,5 +31,6 @@ public interface UserController {
 
     List<User> getEmployees();
     List<User> getUsersByRole(@PathVariable("role") String role);
+    List<UserSummaryDTO> getUsersForChatDirectory();
 
 }

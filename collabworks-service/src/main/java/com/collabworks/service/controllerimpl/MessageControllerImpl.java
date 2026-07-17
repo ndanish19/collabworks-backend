@@ -1,11 +1,13 @@
 package com.collabworks.service.controllerimpl;
 
 import com.collabworks.api.controller.MessageController;
+import com.collabworks.api.dto.message.ConversationUserDTO;
 import com.collabworks.api.dto.message.MessageRequestDTO;
 import com.collabworks.api.dto.message.MessageResponseDTO;
 import com.collabworks.service.service.MessageService;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -43,5 +45,10 @@ public class MessageControllerImpl implements MessageController {
     public List<MessageResponseDTO> getProjectMessages(
             @PathVariable("projectId") Long projectId) {
         return messageService.getProjectMessages(projectId);
+    }
+    @Override
+    @GetMapping("/private-conversations")
+    public List<ConversationUserDTO> getPrivateConversations(Principal principal) {
+        return messageService.getPrivateConversations(principal.getName());
     }
 }

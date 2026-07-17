@@ -7,6 +7,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.collabworks.service.exception.DocumentConflictException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -56,6 +57,11 @@ public class GlobalExceptionHandler {
                 new ApiResponse<>(false, ex.getMessage(), null);
         return new ResponseEntity<>(response,
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    @ExceptionHandler(DocumentConflictException.class)
+    public ResponseEntity<ApiResponse<String>> handleDocumentConflict(DocumentConflictException ex) {
+        ApiResponse<String> response = new ApiResponse<>(false, ex.getMessage(), null);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
     }
 
 

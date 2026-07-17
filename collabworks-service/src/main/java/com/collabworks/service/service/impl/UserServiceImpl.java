@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import com.collabworks.api.dto.UserSummaryDTO;
+import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -126,5 +128,16 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.findByRole_RoleName(role);
 
+    }
+
+    @Override
+    public List<UserSummaryDTO> getUsersForChatDirectory() {
+        return userRepository.findAll().stream()
+                .map(u -> new UserSummaryDTO(
+                        u.getId(),
+                        u.getName(),
+                        u.getRole() != null ? u.getRole().getRoleName() : null
+                ))
+                .collect(Collectors.toList());
     }
 }

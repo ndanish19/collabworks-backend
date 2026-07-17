@@ -1,10 +1,11 @@
 package com.collabworks.api.controller;
 
+import com.collabworks.api.dto.message.ConversationUserDTO;
 import com.collabworks.api.dto.message.MessageRequestDTO;
 import com.collabworks.api.dto.message.MessageResponseDTO;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-
+import java.security.Principal;
 import java.util.List;
 
 public interface MessageController {
@@ -21,4 +22,6 @@ public interface MessageController {
     List<MessageResponseDTO> getProjectMessages(
             @PathVariable("projectId") Long projectId
     );
+
+    List<ConversationUserDTO> getPrivateConversations(Principal principal);
 }

@@ -1,6 +1,7 @@
 package com.collabworks.service.service;
 
 import com.collabworks.api.dto.CurrentUserDTO;
+import com.collabworks.api.dto.UserSummaryDTO;
 import com.collabworks.api.entity.User;
 import org.springframework.security.core.Authentication;
 
@@ -22,4 +23,5 @@ public interface UserService {
     CurrentUserDTO getCurrentUser(Authentication authentication);
     List<User> getEmployees();
     List<User> getUsersByRole(String role);
+    List<UserSummaryDTO> getUsersForChatDirectory();
 }

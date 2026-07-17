@@ -2,6 +2,7 @@ package com.collabworks.service.controllerimpl;
 
 import com.collabworks.api.controller.UserController;
 import com.collabworks.api.dto.CurrentUserDTO;
+import com.collabworks.api.dto.UserSummaryDTO;
 import com.collabworks.api.entity.User;
 import com.collabworks.api.wrapper.ApiResponse;
 import com.collabworks.service.service.impl.UserServiceImpl;
@@ -81,5 +82,10 @@ public class UserControllerImpl implements UserController {
 
         return userService.getUsersByRole(role);
 
+    }
+    @Override
+    @GetMapping("/chat-directory")
+    public List<UserSummaryDTO> getUsersForChatDirectory() {
+        return userService.getUsersForChatDirectory();
     }
 }

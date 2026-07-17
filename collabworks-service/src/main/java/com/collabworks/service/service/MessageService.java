@@ -1,5 +1,6 @@
 package com.collabworks.service.service;
 
+import com.collabworks.api.dto.message.ConversationUserDTO;
 import com.collabworks.api.dto.message.MessageRequestDTO;
 import com.collabworks.api.dto.message.MessageResponseDTO;
 
@@ -19,4 +20,5 @@ public interface MessageService {
     // Get all messages of a project
     List<MessageResponseDTO> getProjectMessages(Long projectId);
 
+    List<ConversationUserDTO> getPrivateConversations(String authenticatedEmail);
 }
